@@ -6,6 +6,122 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+}
+
+html.dark {
+    color-scheme: dark;
+}
+
+body {
+    overflow-x: clip;
+    transition: background-color 240ms ease, color 240ms ease;
+}
+
+button,
+a {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-menu-panel {
+    isolation: isolate;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #820505;
+    transform: translateZ(0);
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid rgba(130, 5, 5, 0.45);
+    outline-offset: 3px;
+}
+
+.dark button:focus-visible,
+.dark a:focus-visible {
+    outline-color: rgba(244, 160, 160, 0.8);
+}
+
+::selection {
+    background: rgba(233, 149, 149, 0.38);
+}
+
+.dark ::selection {
+    color: #fff;
+    background: rgba(214, 107, 107, 0.55);
+}
+
+.hero-grid {
+    background-image:
+        linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: linear-gradient(to bottom, black 20%, transparent 100%);
+}
+
+.dark .hero-grid {
+    background-image:
+        linear-gradient(rgba(148, 163, 184, 0.10) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.10) 1px, transparent 1px);
+}
+
+.text-balance {
+    text-wrap: balance;
+}
+
+.category-scroll {
+    scrollbar-width: none;
+}
+
+.category-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+
+    .reveal {
+        opacity: 0;
+        transform: translateY(24px);
+        transition: opacity 700ms cubic-bezier(.22, 1, .36, 1), transform 700ms cubic-bezier(.22, 1, .36, 1);
+    }
+
+    .reveal.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .float-soft {
+        animation: float-soft 7s ease-in-out infinite;
+    }
+
+    .float-soft-delayed {
+        animation: float-soft 8s ease-in-out 1.5s infinite;
+    }
+
+    @keyframes float-soft {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-12px) rotate(1deg); }
+    }
+
+    .marquee-track {
+        animation: marquee 24s linear infinite;
+    }
+
+    @keyframes marquee {
+        to { transform: translateX(-50%); }
+    }
 }

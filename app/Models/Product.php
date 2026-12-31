@@ -12,7 +12,11 @@ class Product extends Model
         'slug',
         'description',
         'youtube_url',
-        'live_preview_url'
+        'live_preview_url',
+        'price',
+        'price_unit',
+        'technical_specifications',
+        'order_shipping_info',
     ];
 
     public function category()

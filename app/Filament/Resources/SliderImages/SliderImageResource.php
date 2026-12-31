@@ -9,6 +9,7 @@ use App\Filament\Resources\SliderImages\Schemas\SliderImageForm;
 use App\Filament\Resources\SliderImages\Tables\SliderImagesTable;
 use App\Models\SliderImage;
 use BackedEnum;
+use UnitEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -16,15 +17,24 @@ use Filament\Tables\Table;
 
 class SliderImageResource extends Resource
 {
+    public static function canViewAny(): bool
+    {
+        return auth()->user()?->isSuperAdmin() ?? false;
+    }
+
     protected static ?string $model = SliderImage::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
 
-    protected static ?string $navigationLabel = 'Image Slider';
+    protected static string|UnitEnum|null $navigationGroup = 'Tampilan Beranda';
+
+    protected static ?int $navigationSort = 1;
+
+    protected static ?string $navigationLabel = 'Slider Beranda';
     
-    protected static ?string $pluralLabel = 'Image Slider';
+    protected static ?string $pluralLabel = 'Slider Beranda';
     
-    protected static ?string $modelLabel = 'Slider Image';
+    protected static ?string $modelLabel = 'Slide';
 
     protected static ?string $recordTitleAttribute = 'title';
 

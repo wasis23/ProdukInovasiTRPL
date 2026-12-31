@@ -28,6 +28,11 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'zapi' => [
+        'key' => env('ZAPI_API_KEY'),
+        'base_url' => env('ZAPI_BASE_URL', 'https://api.zapi.ink'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

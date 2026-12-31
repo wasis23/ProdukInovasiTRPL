@@ -1,0 +1,14 @@
+<?php
+
+namespace App\Filament\Resources\Partners\Pages;
+
+use App\Filament\Concerns\RedirectsToIndex;
+use App\Filament\Resources\Partners\PartnerResource;
+use Filament\Resources\Pages\CreateRecord;
+
+class CreatePartner extends CreateRecord
+{
+    use RedirectsToIndex;
+
+    protected static string $resource = PartnerResource::class;
+}

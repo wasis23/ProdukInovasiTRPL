@@ -6,10 +6,13 @@ use App\Models\User;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
+use App\Models\Setting;
+use App\Models\SliderImage;
+use App\Models\StudentProject;
+use App\Models\Testimonial;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -100,7 +103,10 @@ class DatabaseSeeder extends Seeder
             ]
         );
         $img1 = $generatePlaceholder('website_1.jpg', 'Smart Campus Portal', '#4f46e5');
-        ProductImage::create(['product_id' => $p1->id, 'image_path' => $img1]);
+        ProductImage::updateOrCreate(
+            ['product_id' => $p1->id, 'image_path' => $img1],
+            []
+        );
 
         // Product 2: IoT
         $p2 = Product::updateOrCreate(
@@ -116,9 +122,18 @@ class DatabaseSeeder extends Seeder
         $img2a = $generatePlaceholder('iot_1.jpg', 'AgroSmart Greenhouse - Hardware', '#059669');
         $img2b = $generatePlaceholder('iot_2.jpg', 'AgroSmart Greenhouse - Sensors', '#0d9488');
         $img2c = $generatePlaceholder('iot_3.jpg', 'AgroSmart Greenhouse - Dashboard', '#0f766e');
-        ProductImage::create(['product_id' => $p2->id, 'image_path' => $img2a]);
-        ProductImage::create(['product_id' => $p2->id, 'image_path' => $img2b]);
-        ProductImage::create(['product_id' => $p2->id, 'image_path' => $img2c]);
+        ProductImage::updateOrCreate(
+            ['product_id' => $p2->id, 'image_path' => $img2a],
+            []
+        );
+        ProductImage::updateOrCreate(
+            ['product_id' => $p2->id, 'image_path' => $img2b],
+            []
+        );
+        ProductImage::updateOrCreate(
+            ['product_id' => $p2->id, 'image_path' => $img2c],
+            []
+        );
 
         // Product 3: Games
         $p3 = Product::updateOrCreate(
@@ -133,29 +148,46 @@ class DatabaseSeeder extends Seeder
         );
         $img3a = $generatePlaceholder('game_1.jpg', 'Lost Temple VR - Gameplay', '#d97706');
         $img3b = $generatePlaceholder('game_2.jpg', 'Lost Temple VR - Environment', '#b45309');
-        ProductImage::create(['product_id' => $p3->id, 'image_path' => $img3a]);
-        ProductImage::create(['product_id' => $p3->id, 'image_path' => $img3b]);
+        ProductImage::updateOrCreate(
+            ['product_id' => $p3->id, 'image_path' => $img3a],
+            []
+        );
+        ProductImage::updateOrCreate(
+            ['product_id' => $p3->id, 'image_path' => $img3b],
+            []
+        );
 
-        // 5. Create Testimonials
-        Storage::disk('public')->makeDirectory('testimonials');
-        Storage::disk('public')->makeDirectory('slider');
+        // 5. Create sample images for the remaining content tables
+        foreach (['settings', 'dosens', 'student-projects', 'testimonials', 'slider'] as $directory) {
+            Storage::disk('public')->makeDirectory($directory);
+        }
 
-        $generateTestimonialImg = function ($filename, $text) {
-            $path = Storage::disk('public')->path('testimonials/' . $filename);
-            if (file_exists($path)) {
-                return 'testimonials/' . $filename;
+        $generateSampleImage = function (string $directory, string $filename, string $text, string $bgColor, int $width, int $height) {
+            $relativePath = $directory . '/' . $filename;
+            $disk = Storage::disk('public');
+
+            if ($disk->exists($relativePath)) {
+                return $relativePath;
             }
 
-            $width = 200;
-            $height = 200;
             $image = imagecreatetruecolor($width, $height);
-            $bgColor = imagecolorallocate($image, 245, 158, 11); // Amber
-            imagefill($image, 0, 0, $bgColor);
-            $textColor = imagecolorallocate($image, 255, 255, 255);
-            imagestring($image, 5, 60, 90, $text, $textColor);
-            imagejpeg($image, $path);
+            $red = hexdec(substr($bgColor, 1, 2));
+            $green = hexdec(substr($bgColor, 3, 2));
+            $blue = hexdec(substr($bgColor, 5, 2));
+            $background = imagecolorallocate($image, $red, $green, $blue);
+            $foreground = imagecolorallocate($image, 255, 255, 255);
+
+            imagefill($image, 0, 0, $background);
+            imagestring($image, 5, 20, (int) ($height / 2), $text, $foreground);
+
+            $saved = imagejpeg($image, $disk->path($relativePath), 85);
             imagedestroy($image);
-            return 'testimonials/' . $filename;
+
+            if (!$saved) {
+                throw new \RuntimeException("Unable to create sample image: {$relativePath}");
+            }
+
+            return $relativePath;
         };
 
         $generateSliderImg = function ($filename, $text) {
@@ -176,36 +208,72 @@ class DatabaseSeeder extends Seeder
             return 'slider/' . $filename;
         };
 
-        // Seed testimonials
-        \App\Models\Testimonial::updateOrCreate(
-            ['name' => 'Niken Wahyu Nur H., A.Md.Farm'],
+        // Seed example alumni testimonials
+        Testimonial::updateOrCreate(
+            ['name' => 'Alumni Contoh 1'],
             [
-                'profession' => 'Bekerja di Staff Analytical Development R&D PT. Deltomed Laboratories',
-                'content' => 'Ambil jurusan Farmasi itu ibarat tersesat di jalan yang benar. Dijamin seru belajarnya, kamu akan belajar tentang \'Seni Meracik Obat!\'',
-                'photo_path' => $generateTestimonialImg('niken.jpg', 'Niken'),
+                'profession' => 'Alumni D4 TRPL | Web Developer',
+                'content' => 'Data contoh: pembelajaran berbasis proyek membantu saya memahami proses membangun aplikasi dari perencanaan sampai rilis.',
+                'photo_path' => $generateSampleImage('testimonials', 'alumni_contoh_1.jpg', 'Alumni 1', '#b45353', 300, 300),
             ]
         );
 
-        \App\Models\Testimonial::updateOrCreate(
-            ['name' => 'Ahmad Syaifudin, A.Md.T.'],
+        Testimonial::updateOrCreate(
+            ['name' => 'Alumni Contoh 2'],
             [
-                'profession' => 'Bekerja di Engineering Hotel GranDhika PT. Adhi Karya (Persero) Tbk. Alumni',
-                'content' => 'Berawalan dari jurusan otomotif sdi SMK dan melanjutkan study di D3 Teknologi Otomotif. Kuliah Solo? Polinus Aja',
-                'photo_path' => $generateTestimonialImg('ahmad.jpg', 'Ahmad'),
+                'profession' => 'Alumni D4 TRPL | QA Engineer',
+                'content' => 'Data contoh: praktikum dan kerja tim membuat saya terbiasa menguji fitur, menemukan masalah, dan memperbaikinya secara terstruktur.',
+                'photo_path' => $generateSampleImage('testimonials', 'alumni_contoh_2.jpg', 'Alumni 2', '#8f5b38', 300, 300),
             ]
         );
 
-        \App\Models\Testimonial::updateOrCreate(
-            ['name' => 'Fitri Khotijah, A.Md.Kom'],
+        Testimonial::updateOrCreate(
+            ['name' => 'Alumni Contoh 3'],
             [
-                'profession' => 'Bekerja di Pengelola LPSE RSUD Dr. MOEWARDI',
-                'content' => 'Ingat apa mimpimu saat kamu memutuskan untuk kuliah? Jadikan itu semangat baru di setiap pagi kamu berangkat kuliah',
-                'photo_path' => $generateTestimonialImg('fitri.jpg', 'Fitri'),
+                'profession' => 'Alumni D4 TRPL | IoT Developer',
+                'content' => 'Data contoh: proyek IoT memberi pengalaman menghubungkan perangkat, layanan backend, dan dashboard menjadi satu solusi.',
+                'photo_path' => $generateSampleImage('testimonials', 'alumni_contoh_3.jpg', 'Alumni 3', '#5b6b8f', 300, 300),
             ]
         );
+
+        $this->call(DosenSintaSeeder::class);
+
+        $studentProjects = [
+            [
+                'title' => 'Aplikasi Peminjaman Laboratorium',
+                'student_name' => 'Tim Contoh A',
+                'angkatan' => '2024',
+                'category' => 'Web App',
+                'description' => 'Data contoh aplikasi untuk mengelola jadwal, inventaris, dan peminjaman ruang laboratorium.',
+                'image' => $generateSampleImage('student-projects', 'peminjaman-lab.jpg', 'Peminjaman Lab', '#4f46e5', 800, 500),
+                'demo_url' => 'https://example.com/peminjaman-lab',
+            ],
+            [
+                'title' => 'Sistem Monitoring Kualitas Udara',
+                'student_name' => 'Tim Contoh B',
+                'angkatan' => '2024',
+                'category' => 'IoT',
+                'description' => 'Data contoh sistem sensor untuk memantau kualitas udara dan menampilkan hasilnya pada dashboard.',
+                'image' => $generateSampleImage('student-projects', 'monitoring-udara.jpg', 'Monitoring Udara', '#0f766e', 800, 500),
+                'demo_url' => 'https://example.com/monitoring-udara',
+            ],
+            [
+                'title' => 'Dashboard Analisis Penjualan',
+                'student_name' => 'Tim Contoh C',
+                'angkatan' => '2023',
+                'category' => 'Data Science',
+                'description' => 'Data contoh dashboard untuk membantu membaca tren penjualan dan ringkasan performa produk.',
+                'image' => $generateSampleImage('student-projects', 'analisis-penjualan.jpg', 'Analisis Penjualan', '#b45309', 800, 500),
+                'demo_url' => 'https://example.com/analisis-penjualan',
+            ],
+        ];
+
+        foreach ($studentProjects as $project) {
+            StudentProject::updateOrCreate(['title' => $project['title']], $project);
+        }
 
         // Seed slider images
-        \App\Models\SliderImage::updateOrCreate(
+        SliderImage::updateOrCreate(
             ['title' => 'Pameran Karya Inovasi Mahasiswa D4 TRPL'],
             [
                 'image_path' => $generateSliderImg('slide_1.jpg', 'Karya Inovasi D4 TRPL'),
@@ -215,7 +283,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        \App\Models\SliderImage::updateOrCreate(
+        SliderImage::updateOrCreate(
             ['title' => 'Pengembangan Internet of Things (IoT)'],
             [
                 'image_path' => $generateSliderImg('slide_2.jpg', 'Smart IoT Projects'),
@@ -225,7 +293,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        \App\Models\SliderImage::updateOrCreate(
+        SliderImage::updateOrCreate(
             ['title' => 'Teknologi Virtual Reality dan Game Interaktif'],
             [
                 'image_path' => $generateSliderImg('slide_3.jpg', 'Interactive VR & Games'),
@@ -234,5 +302,23 @@ class DatabaseSeeder extends Seeder
                 'description' => 'Pengembangan game petualangan imersif dan simulasi VR menggunakan Unity Engine.',
             ]
         );
+
+        $setting = Setting::getSolo();
+        $settingDefaults = [
+            'tentang_title' => 'Membangun solusi digital yang relevan',
+            'tentang_description' => 'Data contoh profil Program Studi D4 Teknologi Rekayasa Perangkat Lunak yang berfokus pada rekayasa perangkat lunak, kecerdasan buatan, dan solusi digital.',
+            'tentang_image' => $generateSampleImage('settings', 'tentang-trpl.jpg', 'Tentang TRPL', '#7f1d1d', 1200, 800),
+            'tefa_title' => 'Inovasi lahir dari pembelajaran berbasis industri',
+            'tefa_description' => 'Data contoh Teaching Factory TRPL yang menghubungkan pembelajaran akademik dengan praktik produksi dan kebutuhan industri.',
+            'tefa_image' => $generateSampleImage('settings', 'tefa-trpl.jpg', 'Teaching Factory', '#1e3a8a', 1200, 800),
+        ];
+
+        foreach ($settingDefaults as $field => $defaultValue) {
+            $setting->{$field} = $setting->{$field} ?: $defaultValue;
+        }
+
+        $setting->save();
+
+        $this->call(NewsDemoSeeder::class);
     }
 }
